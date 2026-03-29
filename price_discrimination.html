@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Why You Paid More | Price Discrimination Explained</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #0a0a0a;
+            --white: #fafafa;
+            --red: #ff1744;
+            --yellow: #ffd600;
+            --gray: #4a4a4a;
+            --light-gray: #d0d0d0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: var(--white);
+            color: var(--black);
+            overflow-x: hidden;
+        }
+        
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 2rem;
+            background: var(--black);
+            color: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 80%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(255, 23, 68, 0.15) 0%, transparent 70%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+        }
+        
+        .hero-content {
+            max-width: 1000px;
+            margin: 0 auto;
+            z-index: 1;
+        }
+        
+        .eyebrow {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            letter-spacing: 0.3em;
+            color: var(--yellow);
+            margin-bottom: 1rem;
+            animation: slideInLeft 0.8s ease-out;
+        }
+        
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            line-height: 0.95;
+            margin-bottom: 2rem;
+            animation: slideInUp 1s ease-out 0.2s both;
+        }
+        
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero h1 span {
+            display: block;
+        }
+        
+        .hero h1 .highlight {
+            color: var(--red);
+            position: relative;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            max-width: 600px;
+            opacity: 0.9;
+            animation: slideInUp 1s ease-out 0.4s both;
+        }
+        
+        .section {
+            padding: 6rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4rem);
+            margin-bottom: 3rem;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 100px;
+            height: 4px;
+            background: var(--red);
+            margin-top: 1rem;
+        }
+        
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        
+        .ticket {
+            background: linear-gradient(135deg, var(--black) 0%, #1a1a1a 100%);
+            border: 2px solid var(--red);
+            border-radius: 12px;
+            padding: 2rem;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+        
+        .ticket::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(255, 23, 68, 0.1) 100%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        
+        .ticket:hover {
+            transform: translateY(-8px) rotate(1deg);
+            box-shadow: 0 20px 40px rgba(255, 23, 68, 0.3);
+        }
+        
+        .ticket:hover::before {
+            opacity: 1;
+        }
+        
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+            color: var(--white);
+        }
+        
+        .ticket-type {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .ticket-price {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--yellow);
+        }
+        
+        .ticket-details {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        .ticket-details li {
+            margin-bottom: 0.5rem;
+            list-style: none;
+            padding-left: 1.5rem;
+            position: relative;
+        }
+        
+        .ticket-details li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: var(--red);
+        }
+        
+        .reveal-section {
+            background: var(--black);
+            color: var(--white);
+            padding: 6rem 2rem;
+            position: relative;
+        }
+        
+        .reveal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .reveal-card {
+            background: linear-gradient(135deg, #1a1a1a 0%, #0a0a0a 100%);
+            border-left: 4px solid var(--yellow);
+            padding: 2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        
+        .reveal-card:hover {
+            border-left-color: var(--red);
+            transform: translateX(8px);
+        }
+        
+        .reveal-card h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.8rem;
+            color: var(--yellow);
+            margin-bottom: 1rem;
+        }
+        
+        .reveal-card p {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .explainer {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 4rem 2rem;
+        }
+        
+        .explainer-block {
+            margin-bottom: 4rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+        
+        .explainer-block:nth-child(1) { animation-delay: 0.1s; }
+        .explainer-block:nth-child(2) { animation-delay: 0.2s; }
+        .explainer-block:nth-child(3) { animation-delay: 0.3s; }
+        .explainer-block:nth-child(4) { animation-delay: 0.4s; }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .explainer-block h3 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+            color: var(--red);
+        }
+        
+        .explainer-block p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: var(--gray);
+        }
+        
+        .stat-banner {
+            background: linear-gradient(135deg, var(--red) 0%, #c51162 100%);
+            color: var(--white);
+            padding: 4rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-banner::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(255, 255, 255, 0.05) 10px,
+                rgba(255, 255, 255, 0.05) 20px
+            );
+            animation: slide 20s linear infinite;
+        }
+        
+        @keyframes slide {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+        
+        .stat-banner-content {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat-number {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(4rem, 12vw, 8rem);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-text {
+            font-size: 1.5rem;
+            opacity: 0.95;
+        }
+        
+        .footer {
+            background: var(--black);
+            color: var(--white);
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        
+        .footer-logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            color: var(--yellow);
+            margin-bottom: 1rem;
+        }
+        
+        .footer p {
+            opacity: 0.7;
+            font-size: 1.1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .ticket-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .reveal-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .options-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        /* Quiz Styles */
+        .quiz-question {
+            display: none;
+            animation: fadeInSlide 0.5s ease-out;
+        }
+        
+        .quiz-question.active {
+            display: block;
+        }
+        
+        @keyframes fadeInSlide {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .question-text {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            color: var(--black);
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .option-btn {
+            background: var(--white);
+            border: 2px solid var(--light-gray);
+            border-radius: 12px;
+            padding: 2rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-align: left;
+            font-family: 'Crimson Pro', serif;
+        }
+        
+        .option-btn:hover {
+            border-color: var(--red);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px rgba(255, 23, 68, 0.15);
+        }
+        
+        .option-btn.selected {
+            background: var(--black);
+            border-color: var(--red);
+            transform: scale(1.02);
+        }
+        
+        .option-btn.selected .option-label {
+            color: var(--yellow);
+        }
+        
+        .option-btn.selected .option-desc {
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .option-label {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--black);
+            transition: color 0.3s ease;
+        }
+        
+        .option-desc {
+            font-size: 1rem;
+            color: var(--gray);
+            transition: color 0.3s ease;
+        }
+        
+        /* Results Styles */
+        .result-card {
+            background: linear-gradient(135deg, var(--black) 0%, #1a1a1a 100%);
+            border: 3px solid var(--red);
+            border-radius: 16px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .result-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(255, 214, 0, 0.1) 0%, transparent 60%);
+        }
+        
+        .result-header {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-label {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.5rem;
+            color: var(--yellow);
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+        
+        .result-price {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 5rem;
+            color: var(--white);
+            line-height: 1;
+            animation: priceReveal 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes priceReveal {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        .price-breakdown {
+            position: relative;
+            z-index: 1;
+            margin-bottom: 2rem;
+        }
+        
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+        }
+        
+        .breakdown-item.premium {
+            color: rgba(255, 23, 68, 0.8);
+        }
+        
+        .breakdown-item.premium span:last-child {
+            color: var(--red);
+            font-weight: 600;
+        }
+        
+        .result-message {
+            position: relative;
+            z-index: 1;
+            background: rgba(255, 214, 0, 0.1);
+            border-left: 4px solid var(--yellow);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--white);
+            font-size: 1.2rem;
+            line-height: 1.6;
+            border-radius: 4px;
+        }
+        
+        .reset-btn {
+            position: relative;
+            z-index: 1;
+            background: transparent;
+            border: 2px solid var(--yellow);
+            color: var(--yellow);
+            padding: 1rem 2rem;
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.3rem;
+            letter-spacing: 0.05em;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .reset-btn:hover {
+            background: var(--yellow);
+            color: var(--black);
+            transform: translateY(-2px);
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+        
+        .comparison-card {
+            background: var(--white);
+            border: 2px solid var(--light-gray);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .comparison-card.highlight {
+            background: linear-gradient(135deg, var(--red) 0%, #c51162 100%);
+            border-color: var(--red);
+            transform: scale(1.05);
+            box-shadow: 0 12px 32px rgba(255, 23, 68, 0.3);
+        }
+        
+        .comparison-card.highlight .comparison-label,
+        .comparison-card.highlight .comparison-price,
+        .comparison-card.highlight .comparison-desc {
+            color: var(--white);
+        }
+        
+        .comparison-label {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 1.2rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .comparison-price {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            color: var(--black);
+            margin-bottom: 1rem;
+        }
+        
+        .comparison-desc {
+            font-size: 0.95rem;
+            color: var(--gray);
+            line-height: 1.5;
+        }
+    </style>
+    <script>
+        let quizState = {
+            currentQuestion: 1,
+            answers: {
+                timing: 0,
+                device: 0,
+                urgency: 0,
+                location: 0
+            }
+        };
+
+        function selectOption(questionNum, value) {
+            // Store answer
+            const answerKeys = ['timing', 'device', 'urgency', 'location'];
+            quizState.answers[answerKeys[questionNum - 1]] = value;
+
+            // Visual feedback
+            const currentQuestion = document.querySelector(`.quiz-question[data-question="${questionNum}"]`);
+            const buttons = currentQuestion.querySelectorAll('.option-btn');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+            event.target.closest('.option-btn').classList.add('selected');
+
+            // Move to next question or show results
+            setTimeout(() => {
+                if (questionNum < 4) {
+                    currentQuestion.classList.remove('active');
+                    document.querySelector(`.quiz-question[data-question="${questionNum + 1}"]`).classList.add('active');
+                    quizState.currentQuestion = questionNum + 1;
+                } else {
+                    showResults();
+                }
+            }, 400);
+        }
+
+        function showResults() {
+            const basePrice = 2500;
+            const totalPremium = quizState.answers.timing + quizState.answers.device + 
+                                quizState.answers.urgency + quizState.answers.location;
+            const finalPrice = basePrice + totalPremium;
+
+            // Hide quiz, show results
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('results-container').style.display = 'block';
+
+            // Populate results
+            document.getElementById('final-price').textContent = `₹${finalPrice.toLocaleString()}`;
+            document.getElementById('timing-premium').textContent = `+₹${quizState.answers.timing}`;
+            document.getElementById('device-premium').textContent = `+₹${quizState.answers.device}`;
+            document.getElementById('urgency-premium').textContent = `+₹${quizState.answers.urgency}`;
+            document.getElementById('location-premium').textContent = `+₹${quizState.answers.location}`;
+            document.getElementById('your-price-display').textContent = `₹${finalPrice.toLocaleString()}`;
+
+            // Calculate percentage difference from base
+            const percentIncrease = Math.round(((finalPrice - basePrice) / basePrice) * 100);
+            const difference = finalPrice - basePrice;
+            
+            document.getElementById('your-difference').textContent = 
+                difference === 0 ? "Perfect timing! No premium." : `${percentIncrease}% more than the savvy buyer`;
+
+            // Dynamic message based on premium
+            let message = '';
+            if (totalPremium === 0) {
+                message = "Impressive! You got the absolute best price. You're the algorithm's worst nightmare — patient, deliberate, and impossible to upsell.";
+            } else if (totalPremium < 2000) {
+                message = "Not bad. You paid a small premium, but you avoided the worst price gouging. A few smarter choices could have saved you more.";
+            } else if (totalPremium < 4000) {
+                message = "Ouch. You paid a significant premium. The algorithm read your desperation signals loud and clear. Every cookie, every click, every device choice added up.";
+            } else {
+                message = "Maximum extraction achieved. You hit every single premium trigger. The algorithm saw you coming from a mile away. This is price discrimination in its final form.";
+            }
+            
+            document.getElementById('result-message').textContent = message;
+
+            // Scroll to results
+            setTimeout(() => {
+                document.getElementById('results-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        function resetQuiz() {
+            quizState = {
+                currentQuestion: 1,
+                answers: {
+                    timing: 0,
+                    device: 0,
+                    urgency: 0,
+                    location: 0
+                }
+            };
+
+            // Clear selections
+            document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+
+            // Reset view
+            document.getElementById('results-container').style.display = 'none';
+            document.getElementById('quiz-container').style.display = 'block';
+            document.querySelectorAll('.quiz-question').forEach(q => q.classList.remove('active'));
+            document.querySelector('.quiz-question[data-question="1"]').classList.add('active');
+
+            // Scroll to quiz
+            setTimeout(() => {
+                document.querySelector('.section-title').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    </script>
+</head>
+<body>
+    <div class="hero">
+        <div class="hero-content">
+            <div class="eyebrow">Econom-I × IPM Economics Club</div>
+            <h1>
+                <span>Why you paid</span>
+                <span class="highlight">₹5,000 more</span>
+                <span>for the same ticket</span>
+            </h1>
+            <p class="hero-subtitle">Same concert. Same seat section. Three different prices. Welcome to price discrimination.</p>
+        </div>
+    </div>
+
+    <div class="section">
+        <h2 class="section-title">What would YOU pay?</h2>
+        
+        <div id="quiz-container">
+            <div class="quiz-question active" data-question="1">
+                <h3 class="question-text">When would you buy the ticket?</h3>
+                <div class="options-grid">
+                    <button class="option-btn" data-value="0" onclick="selectOption(1, 0)">
+                        <div class="option-label">Weeks ahead</div>
+                        <div class="option-desc">Planning my life properly</div>
+                    </button>
+                    <button class="option-btn" data-value="800" onclick="selectOption(1, 800)">
+                        <div class="option-label">Few days before</div>
+                        <div class="option-desc">Still got time</div>
+                    </button>
+                    <button class="option-btn" data-value="2000" onclick="selectOption(1, 2000)">
+                        <div class="option-label">Day before / Day of</div>
+                        <div class="option-desc">YOLO mode activated</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="quiz-question" data-question="2">
+                <h3 class="question-text">What device are you buying from?</h3>
+                <div class="options-grid">
+                    <button class="option-btn" data-value="0" onclick="selectOption(2, 0)">
+                        <div class="option-label">Desktop/Laptop</div>
+                        <div class="option-desc">At home, no rush</div>
+                    </button>
+                    <button class="option-btn" data-value="500" onclick="selectOption(2, 500)">
+                        <div class="option-label">Android phone</div>
+                        <div class="option-desc">On the go</div>
+                    </button>
+                    <button class="option-btn" data-value="1200" onclick="selectOption(2, 1200)">
+                        <div class="option-label">iPhone/MacBook</div>
+                        <div class="option-desc">Premium device detected</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="quiz-question" data-question="3">
+                <h3 class="question-text">How many times would you check the price?</h3>
+                <div class="options-grid">
+                    <button class="option-btn" data-value="0" onclick="selectOption(3, 0)">
+                        <div class="option-label">Once, then buy</div>
+                        <div class="option-desc">Decisive and chill</div>
+                    </button>
+                    <button class="option-btn" data-value="600" onclick="selectOption(3, 600)">
+                        <div class="option-label">2-3 times</div>
+                        <div class="option-desc">Mild overthinking</div>
+                    </button>
+                    <button class="option-btn" data-value="1500" onclick="selectOption(3, 1500)">
+                        <div class="option-label">5+ times</div>
+                        <div class="option-desc">Obsessive refreshing</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="quiz-question" data-question="4">
+                <h3 class="question-text">Where are you buying from?</h3>
+                <div class="options-grid">
+                    <button class="option-btn" data-value="0" onclick="selectOption(4, 0)">
+                        <div class="option-label">Small town</div>
+                        <div class="option-desc">Limited local events</div>
+                    </button>
+                    <button class="option-btn" data-value="700" onclick="selectOption(4, 700)">
+                        <div class="option-label">Tier 2 city</div>
+                        <div class="option-desc">Decent market</div>
+                    </button>
+                    <button class="option-btn" data-value="1800" onclick="selectOption(4, 1800)">
+                        <div class="option-label">Mumbai/Delhi/Bangalore</div>
+                        <div class="option-desc">Metro pricing zone</div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-container" style="display: none;">
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="result-label">Your ticket price</div>
+                    <div class="result-price" id="final-price">₹0</div>
+                </div>
+                <div class="price-breakdown">
+                    <div class="breakdown-item">
+                        <span>Base price</span>
+                        <span>₹2,500</span>
+                    </div>
+                    <div class="breakdown-item premium">
+                        <span>Timing premium</span>
+                        <span id="timing-premium">+₹0</span>
+                    </div>
+                    <div class="breakdown-item premium">
+                        <span>Device premium</span>
+                        <span id="device-premium">+₹0</span>
+                    </div>
+                    <div class="breakdown-item premium">
+                        <span>Urgency premium</span>
+                        <span id="urgency-premium">+₹0</span>
+                    </div>
+                    <div class="breakdown-item premium">
+                        <span>Location premium</span>
+                        <span id="location-premium">+₹0</span>
+                    </div>
+                </div>
+                <div class="result-message" id="result-message"></div>
+                <button class="reset-btn" onclick="resetQuiz()">Try Different Choices</button>
+            </div>
+
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <div class="comparison-label">Lowest possible</div>
+                    <div class="comparison-price">₹2,500</div>
+                    <div class="comparison-desc">Early bird, desktop, one check, small town</div>
+                </div>
+                <div class="comparison-card highlight">
+                    <div class="comparison-label">You paid</div>
+                    <div class="comparison-price" id="your-price-display">₹0</div>
+                    <div class="comparison-desc" id="your-difference">—</div>
+                </div>
+                <div class="comparison-card">
+                    <div class="comparison-label">Highest possible</div>
+                    <div class="comparison-price">₹8,000</div>
+                    <div class="comparison-desc">Last minute, iPhone, obsessive, metro</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="reveal-section">
+        <div class="section-title" style="color: var(--white); text-align: center; margin-bottom: 4rem;">What they actually know about you</div>
+        <div class="reveal-grid">
+            <div class="reveal-card">
+                <h3>Your Device</h3>
+                <p>iPhone users pay 15-20% more on average. Premium device = premium pricing algorithm kicks in.</p>
+            </div>
+
+            <div class="reveal-card">
+                <h3>Your Desperation</h3>
+                <p>Every time you check the price, cookies track it. Multiple visits = high intent = price goes up.</p>
+            </div>
+
+            <div class="reveal-card">
+                <h3>Your Location</h3>
+                <p>South Mumbai IP address sees different base prices than a Tier 2 city. Zip code = purchasing power proxy.</p>
+            </div>
+
+            <div class="reveal-card">
+                <h3>Your Timing</h3>
+                <p>Last-minute buyers pay 2-3x more. Not just scarcity — algorithms know you're out of alternatives.</p>
+            </div>
+
+            <div class="reveal-card">
+                <h3>Your History</h3>
+                <p>Bought premium tickets before? That data lives forever. You're tagged as a high-value customer.</p>
+            </div>
+
+            <div class="reveal-card">
+                <h3>Your Browser</h3>
+                <p>Incognito helps, but device fingerprinting still leaks. They track canvas rendering, fonts, timezone offset.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="stat-banner">
+        <div class="stat-banner-content">
+            <div class="stat-number">200%</div>
+            <div class="stat-text">Price difference for identical products based on buyer signals</div>
+        </div>
+    </div>
+
+    <div class="explainer">
+        <div class="explainer-block">
+            <h3>What is price discrimination?</h3>
+            <p>Charging different customers different prices for the exact same product. Not different tiers. Not different features. Identical product, different price tags based on who's buying.</p>
+        </div>
+
+        <div class="explainer-block">
+            <h3>How does it work?</h3>
+            <p>Algorithms analyze hundreds of signals — device type, location, browsing behavior, time of day, purchase history — to estimate your maximum willingness to pay. Then they charge you accordingly.</p>
+        </div>
+
+        <div class="explainer-block">
+            <h3>Is it legal?</h3>
+            <p>Completely. As long as it doesn't discriminate based on protected categories (race, religion, gender), dynamic pricing is perfectly legal. Airlines, hotels, concert venues, and e-commerce sites all use it.</p>
+        </div>
+
+        <div class="explainer-block">
+            <h3>Why does it exist?</h3>
+            <p>Economics 101: extract maximum consumer surplus. Some buyers would pay more but don't have to in a fixed-price model. Price discrimination captures that "lost" revenue. More sales happen, more seats get filled. Efficient? Yes. Fair? Depends who you ask.</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-logo">ECONOM-I</div>
+        <p>IPM Economics Club, IIM Indore</p>
+        <p style="margin-top: 1rem; font-size: 0.9rem;">Making economics visceral, not theoretical</p>
+    </div>
+</body>
+</html>
